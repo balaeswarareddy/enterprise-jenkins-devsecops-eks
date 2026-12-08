@@ -82,6 +82,28 @@ pipeline {
             }
         }
 
+        stage('05 - SonarQube Cloud Analysis') {
+            steps {
+                withCredentials([
+                    string(
+                        credentialsId: 'sonarcloud-token',
+                        variable: 'SONAR_TOKEN'
+                    )
+                ]) {
+                    dir('app') {
+                        sh '''
+                            mvn -B \
+                              org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                              -Dsonar.organization=balaeswarareddy \
+                              -Dsonar.projectKey=balaeswarareddy_enterprise-jenkins-devsecops-eks \
+                              -Dsonar.host.url=https://sonarcloud.io \
+                              -Dsonar.qualitygate.wait=true
+                        '''
+                    }
+                }
+            }
+        }
+
         stage('05 - Docker Image Build') {
             steps {
                 sh '''
